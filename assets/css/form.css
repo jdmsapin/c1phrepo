@@ -1,0 +1,41 @@
+.c1ph-reg { max-width: 640px; margin: 0 auto; font-size: 16px; line-height: 1.5; }
+.c1ph-reg *, .c1ph-reg *::before, .c1ph-reg *::after { box-sizing: border-box; }
+
+.c1ph-reg__header { text-align: center; margin-bottom: 28px; }
+.c1ph-reg__title { font-size: 2.25em; font-weight: 800; letter-spacing: .04em; line-height: 1.1; }
+.c1ph-reg__subtitle { font-size: 1.35em; font-weight: 600; margin-top: 4px; }
+.c1ph-reg__details { margin-top: 8px; opacity: .8; }
+
+.c1ph-reg__message { text-align: center; padding: 24px; border-radius: 8px; background: rgba(0,0,0,.04); }
+.c1ph-reg__message p:last-child { margin-bottom: 0; }
+
+.c1ph-reg__alert { padding: 12px 16px; margin-bottom: 20px; border-left: 4px solid #b32d2e; background: #fcf0f1; color: #8a1f1f; border-radius: 4px; }
+
+.c1ph-reg__field { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
+.c1ph-reg__label { display: block; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.c1ph-reg__req { color: #b32d2e; }
+.c1ph-reg__help { margin: 0 0 6px; font-size: .875em; opacity: .75; }
+
+.c1ph-reg__field input[type="text"],
+.c1ph-reg__field input[type="email"] {
+	width: 100%; padding: 10px 12px; font-size: 1em;
+	border: 1px solid #8c8f94; border-radius: 6px; background: #fff; color: #1d2327;
+}
+.c1ph-reg__field input:focus { outline: 2px solid #2271b1; outline-offset: 1px; border-color: #2271b1; }
+
+.c1ph-reg__choice { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; cursor: pointer; font-weight: 400; }
+.c1ph-reg__choice input { margin-top: 4px; flex: 0 0 auto; width: 18px; height: 18px; }
+.c1ph-reg__choice--consent { font-size: .925em; }
+
+.c1ph-reg__field.has-error input[type="text"],
+.c1ph-reg__field.has-error input[type="email"] { border-color: #b32d2e; }
+.c1ph-reg__error { color: #b32d2e; font-size: .875em; margin: 6px 0 0; }
+
+.c1ph-reg__actions { margin-top: 28px; text-align: center; }
+.c1ph-reg__submit {
+	display: inline-block; min-width: 200px; padding: 12px 32px; font-size: 1em; font-weight: 700; letter-spacing: .08em;
+	border: 0; border-radius: 6px; background: #1d2327; color: #fff; cursor: pointer;
+}
+.c1ph-reg__submit:hover, .c1ph-reg__submit:focus { background: #2271b1; }
+
+.c1ph-reg__hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }

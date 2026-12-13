@@ -1,0 +1,48 @@
+# C1PH Registration
+
+All-in-one WordPress registration plugin for **LEVEL XIV: C1PH 2027 Year Starter**.
+
+## What it does
+
+- **Registration form** via the shortcode `[c1ph_registration]`: EID, personal email, first name, last name, attendance (Onsite at Marriott Grand Ballroom / Virtual via Zoom) and the Data Privacy consent checkbox.
+- **Validation**: all fields required, EID format check (letters and numbers by default, configurable), valid email, and no duplicate EID or email.
+- **Thank-you page** shown on the same page after a successful registration.
+- **Confirmation email** sent to the registrant (subject and body from the spec, editable), plus an optional notice to admins.
+- **Closing message** shown instead of the form when registration is closed, either by a switch or automatically at a set date and time.
+- **Admin screen** (wp-admin → C1PH Registrations): counts (total / onsite / virtual), search, filters, sorting, bulk mark verified / pending / rejected, delete, and CSV export (opens cleanly in Excel).
+- **Spam protection**: nonce, hidden honeypot field, and a limit on failed attempts per IP.
+- The page holding the form is sent with no-cache headers so page caches don't serve a stale form.
+
+All text (event header, thank-you, closing message, email) is editable under **C1PH Registrations → Settings**.
+
+Email placeholders: `{first_name}`, `{last_name}`, `{full_name}`, `{eid}`, `{email}`, `{attendance}`.
+
+## Install on Cloudways (Deployment via Git)
+
+The repository root **is** the plugin folder.
+
+1. Cloudways → your application → **Deployment via Git**. Add the SSH key it shows to this GitHub repo as a deploy key (read-only).
+2. Git remote address: `git@github.com:jdmsapin/c1phrepo.git`
+3. Branch: `main`
+4. Deployment path: `public_html/wp-content/plugins/c1ph-registration`
+5. Click **Start Deployment**, then in wp-admin → Plugins activate **C1PH Registration**.
+6. Create a page (e.g. "Register") with the shortcode `[c1ph_registration]`.
+7. Under C1PH Registrations → Settings, set the Data Privacy Statement link and, if you want, admin notification emails.
+
+To update later, merge to `main` and click **Pull** in Cloudways. Database changes are applied automatically on the next page load.
+
+### Caching (Breeze / Varnish)
+
+The plugin sends no-cache headers on the registration page. To be safe, also exclude the registration page URL in **Breeze → Advanced Options → Never Cache the following pages** and in Cloudways **Application Settings → Varnish → Exclusions**.
+
+### Email delivery
+
+WordPress emails go out through the server's mail by default, which often lands in spam. Set up an SMTP add-on (Cloudways Elastic Email add-on, or an SMTP plugin with SendGrid / Mailgun / Google Workspace) and set **From email** in Settings to an address on that domain.
+
+## Data and uninstall
+
+Registrations are stored in the `{prefix}c1ph_registrations` table. Deactivating or deleting the plugin keeps the data. To also drop the table when deleting the plugin, add `define( 'C1PH_REG_DELETE_DATA', true );` to `wp-config.php` first.
+
+## Developer hooks
+
+- `do_action( 'c1ph_registration_created', $id, $data )` fires after each successful registration.
