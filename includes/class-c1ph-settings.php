@@ -15,7 +15,6 @@ class C1PH_Settings {
 		return array(
 			'registration_open' => 1,
 			'close_at'          => '',
-			'eid_pattern'       => '^[A-Za-z0-9]+$',
 			'privacy_url'       => '',
 
 			'event_title'       => 'LEVEL XIV',
@@ -81,13 +80,6 @@ class C1PH_Settings {
 		$close_at = isset( $in['close_at'] ) ? sanitize_text_field( $in['close_at'] ) : '';
 		$out['close_at'] = preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $close_at ) ? $close_at : '';
 
-		$pattern = isset( $in['eid_pattern'] ) ? trim( (string) $in['eid_pattern'] ) : '';
-		if ( '' !== $pattern && false === @preg_match( self::to_regex( $pattern ), '' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors
-			add_settings_error( self::OPTION, 'eid_pattern', __( 'The EID pattern is not a valid regular expression, so the previous value was kept.', 'c1ph-registration' ) );
-			$pattern = self::get( 'eid_pattern' );
-		}
-		$out['eid_pattern'] = $pattern;
-
 		$out['privacy_url'] = isset( $in['privacy_url'] ) ? esc_url_raw( $in['privacy_url'] ) : '';
 
 		foreach ( array( 'event_title', 'event_subtitle', 'event_details', 'email_subject', 'from_name' ) as $key ) {
@@ -105,13 +97,6 @@ class C1PH_Settings {
 		$out['admin_notify'] = implode( ', ', $notify );
 
 		return $out;
-	}
-
-	/**
-	 * Turn the admin-entered EID pattern into a full PCRE (case-insensitive).
-	 */
-	public static function to_regex( $pattern ) {
-		return '~' . str_replace( '~', '\\~', $pattern ) . '~iu';
 	}
 
 	/**
