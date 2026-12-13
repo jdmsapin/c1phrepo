@@ -16,6 +16,10 @@ class C1PH_Form {
 	const NONCE_FIELD  = 'c1ph_reg_nonce';
 	const DONE_ARG     = 'c1ph_registered';
 
+	// EID: exactly 3 capital letters followed by 3 digits, e.g. ABC123.
+	const EID_REGEX    = '/^[A-Z]{3}[0-9]{3}$/';
+	const EID_HTML     = '[A-Z]{3}[0-9]{3}';
+
 	// Failed attempts allowed per IP in the window. Only failures count, because
 	// many employees may register from one office IP.
 	const RATE_LIMIT  = 30;
@@ -132,11 +136,8 @@ class C1PH_Form {
 		if ( '' === $v['eid'] ) {
 			self::$errors['eid'] = __( 'Please enter your EID.', 'c1ph-registration' );
 		} else {
-			$pattern = C1PH_Settings::get( 'eid_pattern' );
-			if ( $pattern && ! preg_match( C1PH_Settings::to_regex( $pattern ), $v['eid'] ) ) {
-				self::$errors['eid'] = __( 'Please enter your exact EID. Example: ABC123', 'c1ph-registration' );
-			} elseif ( strlen( $v['eid'] ) > 64 ) {
-				self::$errors['eid'] = __( 'That EID is too long.', 'c1ph-registration' );
+			if ( ! preg_match( self::EID_REGEX, $v['eid'] ) ) {
+				self::$errors['eid'] = __( 'EID must be exactly 3 capital letters followed by 3 numbers. Example: ABC123', 'c1ph-registration' );
 			} elseif ( C1PH_DB::eid_exists( $v['eid'] ) ) {
 				self::$errors['eid'] = __( 'This EID is already registered.', 'c1ph-registration' );
 			}
@@ -328,6 +329,7 @@ class C1PH_Form {
 			<?php endif; ?>
 			<input
 				type="<?php echo esc_attr( $type ); ?>"
+				<?php echo 'eid' === $name ? 'maxlength="6" pattern="' . esc_attr( self::EID_HTML ) . '" spellcheck="false"' : ''; ?>
 				id="<?php echo esc_attr( $id ); ?>"
 				name="<?php echo esc_attr( $id ); ?>"
 				value="<?php echo esc_attr( $value ); ?>"

@@ -234,13 +234,6 @@ class C1PH_Admin {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="c1ph_eid_pattern"><?php esc_html_e( 'EID format', 'c1ph-registration' ); ?></label></th>
-						<td>
-							<input type="text" class="regular-text code" id="c1ph_eid_pattern" name="<?php echo esc_attr( $n ); ?>[eid_pattern]" value="<?php echo esc_attr( $s['eid_pattern'] ); ?>">
-							<p class="description"><?php esc_html_e( 'Regular expression an EID must match. Default allows letters and numbers only. Leave empty to accept any EID.', 'c1ph-registration' ); ?></p>
-						</td>
-					</tr>
-					<tr>
 						<th scope="row"><label for="c1ph_privacy_url"><?php esc_html_e( 'Data Privacy Statement link', 'c1ph-registration' ); ?></label></th>
 						<td>
 							<input type="url" class="regular-text" id="c1ph_privacy_url" name="<?php echo esc_attr( $n ); ?>[privacy_url]" value="<?php echo esc_attr( $s['privacy_url'] ); ?>" placeholder="https://">
