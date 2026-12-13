@@ -1,0 +1,76 @@
+# Tells Cloudways to pull the latest code each time main changes.
+#
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   CLOUDWAYS_EMAIL    - the email you log in to Cloudways with
+#   CLOUDWAYS_API_KEY  - Cloudways > Account > API Integration
+#   CLOUDWAYS_SERVER_ID
+#   CLOUDWAYS_APP_ID   - both are in the app's URL in the Cloudways panel:
+#                        .../server/<SERVER_ID>/access_detail/<APP_ID>
+#
+# Git deployment must already be set up once in Cloudways for this app.
+
+name: Deploy to Cloudways
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cloudways-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BRANCH: main
+      # Relative to public_html, matching the path set in Cloudways Git deployment.
+      DEPLOY_PATH: wp-content/plugins/c1ph-registration
+    steps:
+      - name: Check secrets
+        env:
+          EMAIL: ${{ secrets.CLOUDWAYS_EMAIL }}
+          KEY: ${{ secrets.CLOUDWAYS_API_KEY }}
+          SERVER: ${{ secrets.CLOUDWAYS_SERVER_ID }}
+          APP: ${{ secrets.CLOUDWAYS_APP_ID }}
+        run: |
+          missing=""
+          [ -z "$EMAIL" ]  && missing="$missing CLOUDWAYS_EMAIL"
+          [ -z "$KEY" ]    && missing="$missing CLOUDWAYS_API_KEY"
+          [ -z "$SERVER" ] && missing="$missing CLOUDWAYS_SERVER_ID"
+          [ -z "$APP" ]    && missing="$missing CLOUDWAYS_APP_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing"
+            exit 1
+          fi
+
+      - name: Get Cloudways access token
+        id: auth
+        env:
+          EMAIL: ${{ secrets.CLOUDWAYS_EMAIL }}
+          KEY: ${{ secrets.CLOUDWAYS_API_KEY }}
+        run: |
+          resp=$(curl -sS --fail-with-body -X POST https://api.cloudways.com/api/v1/oauth/access_token \
+            --data-urlencode "email=$EMAIL" --data-urlencode "api_key=$KEY") || { echo "::error::Cloudways login failed: $resp"; exit 1; }
+          token=$(echo "$resp" | jq -r '.access_token // empty')
+          [ -n "$token" ] || { echo "::error::No access token in Cloudways response"; exit 1; }
+          echo "::add-mask::$token"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+      - name: Pull latest code on Cloudways
+        env:
+          TOKEN: ${{ steps.auth.outputs.token }}
+          SERVER: ${{ secrets.CLOUDWAYS_SERVER_ID }}
+          APP: ${{ secrets.CLOUDWAYS_APP_ID }}
+        run: |
+          resp=$(curl -sS --fail-with-body -X POST https://api.cloudways.com/api/v1/git/pull \
+            -H "Authorization: Bearer $TOKEN" \
+            --data-urlencode "server_id=$SERVER" \
+            --data-urlencode "app_id=$APP" \
+            --data-urlencode "branch_name=$BRANCH" \
+            --data-urlencode "deploy_path=$DEPLOY_PATH") || { echo "::error::Cloudways git pull failed: $resp"; exit 1; }
+          echo "Cloudways response: $resp"
+          op=$(echo "$resp" | jq -r '.operation_id // empty')
+          echo "Deploy started${op:+ (operation $op)}."
