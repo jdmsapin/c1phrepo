@@ -56,6 +56,9 @@ jobs:
           EMAIL: ${{ secrets.CLOUDWAYS_EMAIL }}
           KEY: ${{ secrets.CLOUDWAYS_API_KEY }}
         run: |
+          # Drop spaces and line breaks that often sneak in when pasting secrets.
+          EMAIL=$(printf '%s' "$EMAIL" | tr -d '[:space:]')
+          KEY=$(printf '%s' "$KEY" | tr -d '[:space:]')
           resp=$(curl -sS --fail-with-body -X POST https://api.cloudways.com/api/v1/oauth/access_token \
             --data-urlencode "email=$EMAIL" --data-urlencode "api_key=$KEY") || { echo "::error::Cloudways login failed: $resp"; exit 1; }
           token=$(echo "$resp" | jq -r '.access_token // empty')
@@ -70,6 +73,8 @@ jobs:
           SERVER: ${{ secrets.CLOUDWAYS_SERVER_ID }}
           APP: ${{ secrets.CLOUDWAYS_APP_ID }}
         run: |
+          SERVER=$(printf '%s' "$SERVER" | tr -d '[:space:]')
+          APP=$(printf '%s' "$APP" | tr -d '[:space:]')
           resp=$(curl -sS --fail-with-body -X POST https://api.cloudways.com/api/v1/git/pull \
             -H "Authorization: Bearer $TOKEN" \
             --data-urlencode "server_id=$SERVER" \
