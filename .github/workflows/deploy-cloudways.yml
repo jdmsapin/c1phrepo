@@ -30,6 +30,7 @@ jobs:
       DEPLOY_PATH: wp-content/plugins/c1ph-registration
     steps:
       - name: Check secrets
+        id: check
         env:
           EMAIL: ${{ secrets.CLOUDWAYS_EMAIL }}
           KEY: ${{ secrets.CLOUDWAYS_API_KEY }}
@@ -42,12 +43,15 @@ jobs:
           [ -z "$SERVER" ] && missing="$missing CLOUDWAYS_SERVER_ID"
           [ -z "$APP" ]    && missing="$missing CLOUDWAYS_APP_ID"
           if [ -n "$missing" ]; then
-            echo "::error::Missing repository secrets:$missing"
-            exit 1
+            echo "::warning::Skipping deploy. Missing repository secrets:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Get Cloudways access token
         id: auth
+        if: steps.check.outputs.ready == 'true'
         env:
           EMAIL: ${{ secrets.CLOUDWAYS_EMAIL }}
           KEY: ${{ secrets.CLOUDWAYS_API_KEY }}
@@ -60,6 +64,7 @@ jobs:
           echo "token=$token" >> "$GITHUB_OUTPUT"
 
       - name: Pull latest code on Cloudways
+        if: steps.check.outputs.ready == 'true'
         env:
           TOKEN: ${{ steps.auth.outputs.token }}
           SERVER: ${{ secrets.CLOUDWAYS_SERVER_ID }}
