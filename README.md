@@ -29,7 +29,18 @@ The repository root **is** the plugin folder.
 6. Create a page (e.g. "Register") with the shortcode `[c1ph_registration]`.
 7. Under C1PH Registrations → Settings, set the Data Privacy Statement link and, if you want, admin notification emails.
 
-To update later, merge to `main` and click **Pull** in Cloudways. Database changes are applied automatically on the next page load.
+### Automatic deploys
+
+`.github/workflows/deploy-cloudways.yml` asks Cloudways to pull every time `main` changes, so you don't have to click **Pull**. Add these secrets once under GitHub → c1phrepo → Settings → Secrets and variables → Actions:
+
+| Secret | Where to find it |
+| --- | --- |
+| `CLOUDWAYS_EMAIL` | The email you log in to Cloudways with |
+| `CLOUDWAYS_API_KEY` | Cloudways → Account → API Integration |
+| `CLOUDWAYS_SERVER_ID` | The number after `/server/` in the app's URL in the Cloudways panel |
+| `CLOUDWAYS_APP_ID` | The number after `/access_detail/` in that same URL |
+
+You can also run it by hand from the Actions tab (**Deploy to Cloudways → Run workflow**). Database changes are applied automatically on the next page load. The `.github` folder is copied to the server with the plugin; it only holds this workflow file and is never run by WordPress.
 
 ### Caching (Breeze / Varnish)
 
