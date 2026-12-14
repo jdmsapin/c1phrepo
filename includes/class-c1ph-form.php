@@ -40,6 +40,7 @@ class C1PH_Form {
 
 	public static function register_assets() {
 		wp_register_style( 'c1ph-registration', C1PH_REG_URL . 'assets/css/form.css', array(), C1PH_REG_VERSION );
+		wp_register_script( 'c1ph-registration', C1PH_REG_URL . 'assets/js/form.js', array(), C1PH_REG_VERSION, true );
 	}
 
 	/**
@@ -76,7 +77,7 @@ class C1PH_Form {
 		$raw = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification
 
 		self::$values = array(
-			'eid'        => isset( $raw['c1ph_eid'] ) ? trim( sanitize_text_field( $raw['c1ph_eid'] ) ) : '',
+			'eid'        => isset( $raw['c1ph_eid'] ) ? strtoupper( trim( sanitize_text_field( $raw['c1ph_eid'] ) ) ) : '',
 			'email'      => isset( $raw['c1ph_email'] ) ? strtolower( trim( sanitize_email( $raw['c1ph_email'] ) ) ) : '',
 			'first_name' => isset( $raw['c1ph_first_name'] ) ? trim( sanitize_text_field( $raw['c1ph_first_name'] ) ) : '',
 			'last_name'  => isset( $raw['c1ph_last_name'] ) ? trim( sanitize_text_field( $raw['c1ph_last_name'] ) ) : '',
@@ -215,6 +216,7 @@ class C1PH_Form {
 		$show_header = ! in_array( strtolower( (string) $atts['header'] ), array( 'no', '0', 'false' ), true );
 
 		wp_enqueue_style( 'c1ph-registration' );
+		wp_enqueue_script( 'c1ph-registration' );
 
 		$s = C1PH_Settings::all();
 
@@ -338,7 +340,7 @@ class C1PH_Form {
 			<?php endif; ?>
 			<input
 				type="<?php echo esc_attr( $type ); ?>"
-				<?php echo 'eid' === $name ? 'maxlength="6" pattern="' . esc_attr( self::EID_HTML ) . '" spellcheck="false"' : ''; ?>
+				<?php echo 'eid' === $name ? 'maxlength="6" pattern="' . esc_attr( self::EID_HTML ) . '" spellcheck="false" autocapitalize="characters" style="text-transform:uppercase"' : ''; ?>
 				id="<?php echo esc_attr( $id ); ?>"
 				name="<?php echo esc_attr( $id ); ?>"
 				value="<?php echo esc_attr( $value ); ?>"
