@@ -270,6 +270,7 @@ class C1PH_Admin {
 					self::text_row( $n, 'email_header_image', __( 'Header image URL', 'c1ph-registration' ), $s, __( 'Shown at the top of every email on a dark band. Leave empty for no image.', 'c1ph-registration' ), 'url' );
 					self::text_row( $n, 'email_subject', __( 'Subject', 'c1ph-registration' ), $s );
 					self::textarea_row( $n, 'email_body', __( 'Body', 'c1ph-registration' ), $s, __( 'Placeholders: {first_name}, {last_name}, {full_name}, {eid}, {email}, {attendance}, {reg_code}, {ticket_url}', 'c1ph-registration' ) );
+					self::textarea_row( $n, 'email_signature', __( 'Signature', 'c1ph-registration' ), $s, __( 'Added at the end of the confirmation and ticket emails. Leave empty for none.', 'c1ph-registration' ) );
 					self::text_row( $n, 'from_name', __( 'From name', 'c1ph-registration' ), $s, __( 'Optional. Defaults to the site title.', 'c1ph-registration' ) );
 					self::text_row( $n, 'from_email', __( 'From email', 'c1ph-registration' ), $s, __( 'Optional. Use an address on a domain your SMTP service is set up to send from.', 'c1ph-registration' ), 'email' );
 					self::text_row( $n, 'admin_notify', __( 'Notify admins', 'c1ph-registration' ), $s, __( 'Optional. Comma-separated emails to notify of each new registration.', 'c1ph-registration' ) );
