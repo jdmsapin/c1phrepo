@@ -2,7 +2,7 @@
 /**
  * Front-end shortcode: registration form, thank-you page and closed message.
  *
- * Usage: [c1ph_registration]  or  [c1ph_registration header="no"]
+ * Usage: [c1ph_registration]  or  [c1ph_registration header="yes"] to show the event header
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -212,8 +212,9 @@ class C1PH_Form {
 	/* --------------------------------------------------------------------- */
 
 	public static function render( $atts ) {
-		$atts = shortcode_atts( array( 'header' => 'yes' ), $atts, self::SHORTCODE );
-		$show_header = ! in_array( strtolower( (string) $atts['header'] ), array( 'no', '0', 'false' ), true );
+		// The page design already shows the event banner, so the plugin's own header is off by default.
+		$atts        = shortcode_atts( array( 'header' => 'no' ), $atts, self::SHORTCODE );
+		$show_header = in_array( strtolower( (string) $atts['header'] ), array( 'yes', '1', 'true' ), true );
 
 		wp_enqueue_style( 'c1ph-registration' );
 		wp_enqueue_script( 'c1ph-registration' );

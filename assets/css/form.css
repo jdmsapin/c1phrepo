@@ -1,4 +1,15 @@
-.c1ph-reg { max-width: 640px; margin: 0 auto; font-size: 16px; line-height: 1.5; }
+.c1ph-reg {
+	max-width: 640px; margin: 0 auto; font-size: 16px; line-height: 1.5;
+	/* Own solid panel so the form stays readable over busy page backgrounds. */
+	padding: 32px 36px; border-radius: 14px;
+	background: rgba(255, 255, 255, .95); color: #1d2327;
+	box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+	-webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+	text-align: left;
+}
+@media (max-width: 600px) { .c1ph-reg { padding: 22px 18px; border-radius: 10px; } }
+.c1ph-reg .c1ph-reg__label, .c1ph-reg .c1ph-reg__choice, .c1ph-reg .c1ph-reg__help, .c1ph-reg p { color: #1d2327; }
+.c1ph-reg a { color: #2271b1; }
 .c1ph-reg *, .c1ph-reg *::before, .c1ph-reg *::after { box-sizing: border-box; }
 
 .c1ph-reg__header { text-align: center; margin-bottom: 28px; }
@@ -6,7 +17,7 @@
 .c1ph-reg__subtitle { font-size: 1.35em; font-weight: 600; margin-top: 4px; }
 .c1ph-reg__details { margin-top: 8px; opacity: .8; }
 
-.c1ph-reg__message { text-align: center; padding: 24px; border-radius: 8px; background: rgba(0,0,0,.04); }
+.c1ph-reg__message { text-align: center; padding: 8px 0; }
 .c1ph-reg__message p:last-child { margin-bottom: 0; }
 
 .c1ph-reg__alert { padding: 12px 16px; margin-bottom: 20px; border-left: 4px solid #b32d2e; background: #fcf0f1; color: #8a1f1f; border-radius: 4px; }
@@ -14,7 +25,7 @@
 .c1ph-reg__field { margin: 0 0 20px; padding: 0; border: 0; min-width: 0; }
 .c1ph-reg__label { display: block; font-weight: 600; margin-bottom: 4px; padding: 0; }
 .c1ph-reg__req { color: #b32d2e; }
-.c1ph-reg__help { margin: 0 0 6px; font-size: .875em; opacity: .75; }
+.c1ph-reg__help { margin: 0 0 6px; font-size: .875em; color: #50575e !important; }
 
 .c1ph-reg__field input[type="text"],
 .c1ph-reg__field input[type="email"] {
