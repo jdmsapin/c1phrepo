@@ -4,7 +4,7 @@ All-in-one WordPress registration plugin for **LEVEL XIV: C1PH 2027 Year Starter
 
 ## What it does
 
-- **Registration form** via the shortcode `[c1ph_registration]`: EID, personal email, first name, last name, attendance (Onsite at Marriott Grand Ballroom / Virtual via Zoom) and the Data Privacy consent checkbox.
+- **Registration form** via the shortcode `[c1ph_registration]` (add `header="yes"` to also show the event title block): EID, personal email, first name, last name, attendance (Onsite at Marriott Grand Ballroom / Virtual via Zoom) and the Data Privacy consent checkbox.
 - **Validation**: all fields required, EID must be exactly 3 capital letters + 3 numbers (e.g. ABC123), valid email, and no duplicate EID or email.
 - **Thank-you page** shown on the same page after a successful registration.
 - **Confirmation email** sent to the registrant (subject and body from the spec, editable), plus an optional notice to admins.
