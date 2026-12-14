@@ -29,6 +29,10 @@ When an **onsite** registration is marked **Verified** (bulk action in the admin
 
 Every registration gets a **registration code**: 32 random hex characters (128 bits from PHP's secure `random_bytes`), stored in the `reg_code` column with a unique index. It is not based on the EID, email, row number or time, so it can't be guessed. It is the value to put in the onsite QR code. It shows in the admin list and in the CSV export, and `C1PH_DB::find_by_code( $code )` looks a registration up by it. Registrations saved before this column existed get a code automatically on upgrade.
 
+### Privacy Policy page styling
+
+On the Privacy Policy page (the page set under Settings > Privacy, or any page with the slug `privacy-policy`), the plugin adds the body class `c1ph-privacy` and loads `assets/css/privacy.css`. The text block is shown on a dark glass card with a gold "Data Privacy Notice" title and numbered gold badges. The text itself is still edited in Elementor. Use the `c1ph_is_privacy_page` filter to change which page gets it.
+
 ## Install on Cloudways (Deployment via Git)
 
 The repository root **is** the plugin folder.
