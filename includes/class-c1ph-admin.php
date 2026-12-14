@@ -267,6 +267,7 @@ class C1PH_Admin {
 						<td><label><input type="checkbox" name="<?php echo esc_attr( $n ); ?>[email_enabled]" value="1" <?php checked( $s['email_enabled'] ); ?>> <?php esc_html_e( 'Email registrants on successful registration', 'c1ph-registration' ); ?></label></td>
 					</tr>
 					<?php
+					self::text_row( $n, 'email_header_image', __( 'Header image URL', 'c1ph-registration' ), $s, __( 'Shown at the top of every email on a dark band. Leave empty for no image.', 'c1ph-registration' ), 'url' );
 					self::text_row( $n, 'email_subject', __( 'Subject', 'c1ph-registration' ), $s );
 					self::textarea_row( $n, 'email_body', __( 'Body', 'c1ph-registration' ), $s, __( 'Placeholders: {first_name}, {last_name}, {full_name}, {eid}, {email}, {attendance}, {reg_code}, {ticket_url}', 'c1ph-registration' ) );
 					self::text_row( $n, 'from_name', __( 'From name', 'c1ph-registration' ), $s, __( 'Optional. Defaults to the site title.', 'c1ph-registration' ) );
