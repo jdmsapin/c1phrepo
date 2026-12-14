@@ -33,6 +33,7 @@ class C1PH_List_Table extends WP_List_Table {
 			'email'      => __( 'Email', 'c1ph-registration' ),
 			'attendance' => __( 'Attendance', 'c1ph-registration' ),
 			'status'     => __( 'Status', 'c1ph-registration' ),
+			'reg_code'   => __( 'Registration code', 'c1ph-registration' ),
 			'created_at' => __( 'Registered', 'c1ph-registration' ),
 		);
 	}
@@ -165,6 +166,10 @@ class C1PH_List_Table extends WP_List_Table {
 
 	protected function column_created_at( $item ) {
 		return esc_html( mysql2date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $item['created_at'] ) );
+	}
+
+	protected function column_reg_code( $item ) {
+		return '<code style="font-size:11px;">' . esc_html( $item['reg_code'] ) . '</code>';
 	}
 
 	protected function column_default( $item, $column_name ) {

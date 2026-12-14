@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class C1PH_DB {
 
-	const DB_VERSION        = '1.0.0';
+	const DB_VERSION        = '1.1.0';
 	const DB_VERSION_OPTION = 'c1ph_reg_db_version';
 
 	const ATTENDANCE_ONSITE  = 'onsite';
@@ -32,6 +32,7 @@ class C1PH_DB {
 
 		$sql = "CREATE TABLE {$table} (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			reg_code CHAR(32) NULL DEFAULT NULL,
 			eid VARCHAR(64) NOT NULL,
 			email VARCHAR(191) NOT NULL,
 			first_name VARCHAR(100) NOT NULL,
@@ -42,6 +43,7 @@ class C1PH_DB {
 			ip_address VARCHAR(45) NOT NULL DEFAULT '',
 			created_at DATETIME NOT NULL,
 			PRIMARY KEY  (id),
+			UNIQUE KEY reg_code (reg_code),
 			UNIQUE KEY eid (eid),
 			UNIQUE KEY email (email),
 			KEY attendance (attendance),
@@ -51,7 +53,44 @@ class C1PH_DB {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta( $sql );
 
+		self::backfill_codes();
+
 		update_option( self::DB_VERSION_OPTION, self::DB_VERSION );
+	}
+
+	/**
+	 * A random, unguessable code for each registration: 128 bits from the
+	 * system's secure random source, as 32 lowercase hex characters.
+	 * This is what the onsite QR code should carry.
+	 */
+	public static function new_code() {
+		return bin2hex( random_bytes( 16 ) );
+	}
+
+	/**
+	 * Give a code to any registration saved before codes existed.
+	 */
+	private static function backfill_codes() {
+		global $wpdb;
+		$table = self::table();
+		$ids   = $wpdb->get_col( "SELECT id FROM {$table} WHERE reg_code IS NULL OR reg_code = ''" );
+		foreach ( (array) $ids as $id ) {
+			for ( $try = 0; $try < 5; $try++ ) {
+				if ( false !== $wpdb->update( $table, array( 'reg_code' => self::new_code() ), array( 'id' => (int) $id ), array( '%s' ), array( '%d' ) ) ) {
+					break;
+				}
+			}
+		}
+	}
+
+	public static function find_by_code( $code ) {
+		global $wpdb;
+		$code = strtolower( trim( (string) $code ) );
+		if ( ! preg_match( '/^[0-9a-f]{32}$/', $code ) ) {
+			return null;
+		}
+		$table = self::table();
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE reg_code = %s LIMIT 1", $code ), ARRAY_A );
 	}
 
 	public static function maybe_upgrade() {
@@ -96,6 +135,7 @@ class C1PH_DB {
 		$ok = $wpdb->insert(
 			self::table(),
 			array(
+				'reg_code'   => $data['reg_code'],
 				'eid'        => $data['eid'],
 				'email'      => $data['email'],
 				'first_name' => $data['first_name'],
@@ -106,7 +146,7 @@ class C1PH_DB {
 				'ip_address' => $data['ip_address'],
 				'created_at' => current_time( 'mysql' ),
 			),
-			array( '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s' )
+			array( '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s' )
 		);
 
 		return $ok ? (int) $wpdb->insert_id : false;
@@ -138,7 +178,8 @@ class C1PH_DB {
 
 		if ( '' !== $args['search'] ) {
 			$like     = '%' . $wpdb->esc_like( $args['search'] ) . '%';
-			$where[]  = '(eid LIKE %s OR email LIKE %s OR first_name LIKE %s OR last_name LIKE %s)';
+			$where[]  = '(eid LIKE %s OR email LIKE %s OR first_name LIKE %s OR last_name LIKE %s OR reg_code LIKE %s)';
+			$params[] = $like;
 			$params[] = $like;
 			$params[] = $like;
 			$params[] = $like;

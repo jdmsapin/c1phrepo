@@ -109,7 +109,16 @@ class C1PH_Form {
 		$data               = self::$values;
 		$data['ip_address'] = $ip;
 
-		$id = C1PH_DB::insert( $data );
+		// The code is unique in the table; on the (practically impossible)
+		// chance of a clash, try again with a fresh one.
+		$id = false;
+		for ( $try = 0; $try < 3 && ! $id; $try++ ) {
+			$data['reg_code'] = C1PH_DB::new_code();
+			$id               = C1PH_DB::insert( $data );
+			if ( ! $id && ( C1PH_DB::eid_exists( $data['eid'] ) || C1PH_DB::email_exists( $data['email'] ) ) ) {
+				break;
+			}
+		}
 		if ( ! $id ) {
 			// Most likely a duplicate that slipped past the checks at the same moment.
 			self::$errors['form'] = __( 'We could not save your registration. If you already registered, please check your email; otherwise try again.', 'c1ph-registration' );

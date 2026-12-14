@@ -15,7 +15,11 @@ All-in-one WordPress registration plugin for **LEVEL XIV: C1PH 2027 Year Starter
 
 All text (event header, thank-you, closing message, email) is editable under **C1PH Registrations → Settings**.
 
-Email placeholders: `{first_name}`, `{last_name}`, `{full_name}`, `{eid}`, `{email}`, `{attendance}`.
+Email placeholders: `{first_name}`, `{last_name}`, `{full_name}`, `{eid}`, `{email}`, `{attendance}`, `{reg_code}`.
+
+### Registration code (for QR codes)
+
+Every registration gets a **registration code**: 32 random hex characters (128 bits from PHP's secure `random_bytes`), stored in the `reg_code` column with a unique index. It is not based on the EID, email, row number or time, so it can't be guessed. It is the value to put in the onsite QR code. It shows in the admin list and in the CSV export, and `C1PH_DB::find_by_code( $code )` looks a registration up by it. Registrations saved before this column existed get a code automatically on upgrade.
 
 ## Install on Cloudways (Deployment via Git)
 

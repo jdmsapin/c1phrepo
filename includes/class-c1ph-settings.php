@@ -109,6 +109,7 @@ class C1PH_Settings {
 			'{last_name}'  => $reg['last_name'] ?? '',
 			'{full_name}'  => trim( ( $reg['first_name'] ?? '' ) . ' ' . ( $reg['last_name'] ?? '' ) ),
 			'{eid}'        => $reg['eid'] ?? '',
+			'{reg_code}'   => $reg['reg_code'] ?? '',
 			'{email}'      => $reg['email'] ?? '',
 			'{attendance}' => isset( $reg['attendance'], $labels[ $reg['attendance'] ] ) ? $labels[ $reg['attendance'] ] : '',
 		);
