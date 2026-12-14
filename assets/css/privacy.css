@@ -1,0 +1,161 @@
+/*
+ * C1PH: styling for the Privacy Policy page.
+ * Loaded only on that page (see C1PH_Privacy). Everything is scoped to
+ * body.c1ph-privacy so nothing else on the site changes.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;500;600&display=swap');
+
+body.c1ph-privacy .elementor-widget-text-editor {
+	position: relative;
+	box-sizing: border-box;
+	max-width: 900px;
+	margin: 8px auto 64px;
+	padding: 92px 56px 44px;
+	background: linear-gradient(180deg, rgba(27, 18, 54, .90) 0%, rgba(20, 12, 42, .94) 100%);
+	border: 1px solid rgba(214, 178, 94, .55);
+	border-radius: 18px;
+	box-shadow: 0 24px 60px rgba(8, 4, 24, .55), inset 0 0 0 1px rgba(255, 255, 255, .04);
+	-webkit-backdrop-filter: blur(6px);
+	backdrop-filter: blur(6px);
+	color: #ece7f6;
+	font-family: 'Montserrat', 'Roboto', sans-serif;
+	font-size: 15.5px;
+	line-height: 1.75;
+	text-align: left;
+}
+
+/* Title and gold rule */
+body.c1ph-privacy .elementor-widget-text-editor::before {
+	content: "Data Privacy Notice";
+	position: absolute;
+	top: 30px;
+	left: 0;
+	right: 0;
+	text-align: center;
+	font-family: 'Cinzel', Georgia, serif;
+	font-weight: 700;
+	font-size: 28px;
+	letter-spacing: .06em;
+	color: #e9c773;
+	background: linear-gradient(180deg, #f6e2a4 0%, #d6b25e 55%, #b98c35 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+body.c1ph-privacy .elementor-widget-text-editor::after {
+	content: "";
+	position: absolute;
+	top: 76px;
+	left: 50%;
+	width: 160px;
+	height: 2px;
+	transform: translateX(-50%);
+	background: linear-gradient(90deg, transparent, #d6b25e, transparent);
+}
+
+body.c1ph-privacy .elementor-widget-text-editor p,
+body.c1ph-privacy .elementor-widget-text-editor li,
+body.c1ph-privacy .elementor-widget-text-editor span {
+	color: inherit !important;
+	font-family: inherit !important;
+	font-size: inherit !important;
+	line-height: inherit !important;
+	background: none !important;
+}
+body.c1ph-privacy .elementor-widget-text-editor p {
+	margin: 0 0 .35em;
+}
+
+/* Opening paragraph reads as an intro */
+body.c1ph-privacy .elementor-widget-text-editor > p:first-child,
+body.c1ph-privacy .elementor-widget-text-editor .elementor-widget-container > p:first-child {
+	margin-bottom: 28px;
+	padding: 18px 22px;
+	border-left: 3px solid #d6b25e;
+	border-radius: 0 10px 10px 0;
+	background: rgba(214, 178, 94, .08) !important;
+	color: #f5f1fb;
+}
+
+/* Numbered points with gold number badges */
+body.c1ph-privacy .elementor-widget-text-editor ol {
+	list-style: none;
+	margin: 0 0 16px;
+	padding: 0;
+}
+body.c1ph-privacy .elementor-widget-text-editor ol:last-of-type {
+	margin-bottom: 0;
+}
+/* The editor leaves a blank paragraph before each list: collapse it */
+body.c1ph-privacy .elementor-widget-text-editor p:not(:first-child):has(+ ol) {
+	height: 0;
+	margin: 0 !important;
+	padding: 0 !important;
+	overflow: hidden;
+}
+body.c1ph-privacy .elementor-widget-text-editor ol > li {
+	position: relative;
+	margin: 0;
+	padding: 2px 0 2px 52px;
+	min-height: 34px;
+}
+body.c1ph-privacy .elementor-widget-text-editor ol > li::before {
+	content: counter(list-item);
+	position: absolute;
+	left: 0;
+	top: 2px;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: 'Cinzel', Georgia, serif;
+	font-weight: 700;
+	font-size: 15px;
+	color: #1b1236;
+	background: linear-gradient(180deg, #f6e2a4, #c99a3e);
+	box-shadow: 0 2px 8px rgba(214, 178, 94, .35);
+}
+/* Paragraphs that continue a list item stay aligned with its text */
+body.c1ph-privacy .elementor-widget-text-editor ol ~ p {
+	margin: 0;
+	padding-left: 52px;
+}
+
+body.c1ph-privacy .elementor-widget-text-editor a {
+	color: #f0cf7e !important;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	word-break: break-word;
+}
+body.c1ph-privacy .elementor-widget-text-editor a:hover {
+	color: #fff !important;
+}
+
+@media (max-width: 767px) {
+	body.c1ph-privacy .elementor-widget-text-editor {
+		margin: 0 12px 40px;
+		padding: 80px 22px 28px;
+		font-size: 14.5px;
+		border-radius: 14px;
+	}
+	body.c1ph-privacy .elementor-widget-text-editor::before {
+		font-size: 22px;
+		top: 26px;
+	}
+	body.c1ph-privacy .elementor-widget-text-editor::after {
+		top: 64px;
+	}
+	body.c1ph-privacy .elementor-widget-text-editor ol > li {
+		padding-left: 44px;
+	}
+	body.c1ph-privacy .elementor-widget-text-editor ol > li::before {
+		width: 30px;
+		height: 30px;
+		font-size: 13px;
+	}
+	body.c1ph-privacy .elementor-widget-text-editor ol ~ p {
+		padding-left: 44px;
+	}
+}
