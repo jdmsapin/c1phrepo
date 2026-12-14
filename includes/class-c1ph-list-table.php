@@ -62,7 +62,40 @@ class C1PH_List_Table extends WP_List_Table {
 	/**
 	 * @return string Notice text, or empty.
 	 */
+	/**
+	 * Core only reads the top dropdown; also accept the bottom one.
+	 */
+	public function current_action() {
+		if ( ! empty( $_REQUEST['filter_action'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return false;
+		}
+		foreach ( array( 'action', 'action2' ) as $key ) {
+			if ( isset( $_REQUEST[ $key ] ) && '-1' !== (string) $_REQUEST[ $key ] && '' !== (string) $_REQUEST[ $key ] ) { // phpcs:ignore WordPress.Security.NonceVerification
+				return sanitize_key( $_REQUEST[ $key ] ); // phpcs:ignore WordPress.Security.NonceVerification
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * One-click "Send ticket email" link in a row.
+	 *
+	 * @return string Notice text, or empty.
+	 */
+	public function process_row_action() {
+		if ( empty( $_GET['c1ph_send_ticket'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return '';
+		}
+		$id = absint( $_GET['c1ph_send_ticket'] ); // phpcs:ignore WordPress.Security.NonceVerification
+		check_admin_referer( 'c1ph_send_ticket_' . $id );
+		return C1PH_Mailer::send_tickets_notice( array( $id ), false );
+	}
+
 	public function process_bulk_action() {
+		$row_msg = $this->process_row_action();
+		if ( $row_msg ) {
+			return $row_msg;
+		}
 		$action = $this->current_action();
 		if ( ! $action || empty( $_GET['registration'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			return '';
@@ -77,15 +110,11 @@ class C1PH_List_Table extends WP_List_Table {
 				/* translators: %d: count */
 				$msg = sprintf( _n( '%d registration marked verified.', '%d registrations marked verified.', $n, 'c1ph-registration' ), $n );
 				if ( C1PH_Settings::get( 'ticket_email_enabled' ) ) {
-					$sent = C1PH_Mailer::send_tickets_for( $ids, true );
-					/* translators: %d: count */
-					$msg .= ' ' . sprintf( _n( '%d onsite ticket email sent.', '%d onsite ticket emails sent.', $sent, 'c1ph-registration' ), $sent );
+					$msg .= ' ' . C1PH_Mailer::send_tickets_notice( $ids, true );
 				}
 				return $msg;
 			case 'send_ticket':
-				$sent = C1PH_Mailer::send_tickets_for( $ids, false );
-				/* translators: %d: count */
-				return sprintf( _n( '%d ticket email sent (verified onsite only).', '%d ticket emails sent (verified onsite only).', $sent, 'c1ph-registration' ), $sent );
+				return C1PH_Mailer::send_tickets_notice( $ids, false );
 			case 'pending':
 				$n = C1PH_DB::set_status( $ids, C1PH_DB::STATUS_PENDING );
 				/* translators: %d: count */
@@ -187,6 +216,10 @@ class C1PH_List_Table extends WP_List_Table {
 		$out = '<code style="font-size:11px;">' . esc_html( $item['reg_code'] ) . '</code>';
 		if ( $item['reg_code'] && C1PH_DB::ATTENDANCE_ONSITE === $item['attendance'] ) {
 			$out .= '<br><a href="' . esc_url( C1PH_Ticket::url( $item['reg_code'] ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'View ticket', 'c1ph-registration' ) . '</a>';
+			if ( C1PH_DB::STATUS_VERIFIED === $item['status'] ) {
+				$send = wp_nonce_url( add_query_arg( array( 'page' => C1PH_Admin::MENU_SLUG, 'c1ph_send_ticket' => (int) $item['id'] ), admin_url( 'admin.php' ) ), 'c1ph_send_ticket_' . (int) $item['id'] );
+				$out .= ' | <a href="' . esc_url( $send ) . '">' . esc_html( empty( $item['ticket_sent_at'] ) ? __( 'Send ticket email', 'c1ph-registration' ) : __( 'Resend ticket email', 'c1ph-registration' ) ) . '</a>';
+			}
 		}
 		return $out;
 	}
