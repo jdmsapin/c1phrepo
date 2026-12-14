@@ -41,7 +41,7 @@ class C1PH_Settings {
 			'ticket_email_body'      => "Hi {first_name},\n\nGreat news! Your registration for LEVEL XIV: C1PH 2027 Year Starter has been verified. Below is your unique QR code. Please present it at the registration desk on February 20, 2027 at the Marriott Grand Ballroom. Registration starts at 5PM.\n\n{qr_code}\n\nYou can also open, download or print your ticket here:\n\n{ticket_button}\n\nThis QR code is unique to you. Please don't share it.\n\nSee you there!",
 
 			'ticket_bg_url'          => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/TICKET-BG.png',
-			'ticket_logo_url'        => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-2.png',
+			'ticket_logo_url'        => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-1-1.png',
 			'ticket_extra_line'      => 'Registration starts at 5PM',
 			'ticket_note'            => 'Present this QR code at the registration desk.',
 			'ticket_pending_message' => "Your ticket is not available yet.\n\nOnce your registration has been verified, you will receive an email with your ticket and QR code.",
@@ -54,7 +54,11 @@ class C1PH_Settings {
 	 */
 	public static function migrate() {
 		$saved = get_option( self::OPTION );
-		if ( is_array( $saved ) && isset( $saved['ticket_logo_url'] ) && false !== strpos( $saved['ticket_logo_url'], 'LEVEL-XIV-LOGO-w-Details-1.png' ) ) {
+		$old_logos = array(
+			'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-1.png',
+			'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-2.png',
+		);
+		if ( is_array( $saved ) && isset( $saved['ticket_logo_url'] ) && in_array( $saved['ticket_logo_url'], $old_logos, true ) ) {
 			$saved['ticket_logo_url'] = self::defaults()['ticket_logo_url'];
 			update_option( self::OPTION, $saved );
 		}
