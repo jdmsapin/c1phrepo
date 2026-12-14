@@ -65,21 +65,58 @@ class C1PH_Mailer {
 	 * @param bool $only_unsent Skip people who already got one.
 	 * @return int Emails sent.
 	 */
-	public static function send_tickets_for( array $ids, $only_unsent ) {
-		$sent = 0;
+	/**
+	 * Send ticket emails and describe the outcome for an admin notice,
+	 * including why anyone was skipped and any mail error.
+	 */
+	public static function send_tickets_notice( array $ids, $only_unsent ) {
+		$errors = array();
+		$catch  = function ( $error ) use ( &$errors ) {
+			$errors[] = $error->get_error_message();
+		};
+		add_action( 'wp_mail_failed', $catch );
+		$result = self::send_tickets_for( $ids, $only_unsent, true );
+		remove_action( 'wp_mail_failed', $catch );
+
+		$parts = array();
+		/* translators: %d: count */
+		$parts[] = sprintf( _n( '%d ticket email sent.', '%d ticket emails sent.', $result['sent'], 'c1ph-registration' ), $result['sent'] );
+		if ( $result['not_eligible'] ) {
+			/* translators: %d: count */
+			$parts[] = sprintf( _n( '%d skipped (only Verified + Onsite registrations get a ticket).', '%d skipped (only Verified + Onsite registrations get a ticket).', $result['not_eligible'], 'c1ph-registration' ), $result['not_eligible'] );
+		}
+		if ( $result['already'] ) {
+			/* translators: %d: count */
+			$parts[] = sprintf( _n( '%d already had one.', '%d already had one.', $result['already'], 'c1ph-registration' ), $result['already'] );
+		}
+		if ( $result['failed'] ) {
+			/* translators: 1: count, 2: error */
+			$parts[] = sprintf( __( '%1$d could not be sent: %2$s', 'c1ph-registration' ), $result['failed'], $errors ? implode( '; ', array_unique( $errors ) ) : __( 'the mail server refused it (check WP Mail SMTP).', 'c1ph-registration' ) );
+		}
+		return implode( ' ', $parts );
+	}
+
+	public static function send_tickets_for( array $ids, $only_unsent, $detailed = false ) {
+		$sent   = 0;
+		$counts = array( 'sent' => 0, 'not_eligible' => 0, 'already' => 0, 'failed' => 0 );
 		foreach ( C1PH_DB::get_by_ids( $ids ) as $reg ) {
 			if ( C1PH_DB::STATUS_VERIFIED !== $reg['status'] || C1PH_DB::ATTENDANCE_ONSITE !== $reg['attendance'] ) {
+				$counts['not_eligible']++;
 				continue;
 			}
 			if ( $only_unsent && ! empty( $reg['ticket_sent_at'] ) ) {
+				$counts['already']++;
 				continue;
 			}
 			if ( self::send_ticket( $reg ) ) {
 				C1PH_DB::mark_ticket_sent( $reg['id'] );
 				$sent++;
+			} else {
+				$counts['failed']++;
 			}
 		}
-		return $sent;
+		$counts['sent'] = $sent;
+		return $detailed ? $counts : $sent;
 	}
 
 	public static function send_admin_notice( array $reg ) {
