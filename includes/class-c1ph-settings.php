@@ -26,6 +26,7 @@ class C1PH_Settings {
 			'closed_message'    => "Thank you for your interest in LEVEL XIV: C1PH 2027 Year Starter! Registration is now CLOSED.\n\nFor successful registrants, please wait for final event confirmations and reminders in your registered email address weeks by February 2027.\n\nThank you very much!",
 
 			'email_enabled'     => 1,
+			'email_header_image' => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-1-1.png',
 			'email_subject'     => 'LEVEL XIV: C1PH 2027 Year Starter - Registration',
 			'email_body'        => "Hi {first_name},\n\nThis is to confirm your registration for LEVEL XIV: C1PH 2027 Year Starter. Once all your information has been verified, you will receive another email containing event reminders and unique QR code for the onsite attendees and the unique Zoom link for the virtual attendees. Kindly check your registered email address a week before the event for the confirmation.",
 			'from_name'         => '',
@@ -117,7 +118,7 @@ class C1PH_Settings {
 			$out[ $key ] = isset( $in[ $key ] ) ? sanitize_text_field( $in[ $key ] ) : $d[ $key ];
 		}
 
-		foreach ( array( 'ticket_bg_url', 'ticket_logo_url' ) as $key ) {
+		foreach ( array( 'ticket_bg_url', 'ticket_logo_url', 'email_header_image' ) as $key ) {
 			$out[ $key ] = isset( $in[ $key ] ) ? esc_url_raw( trim( $in[ $key ] ) ) : $d[ $key ];
 		}
 		foreach ( array( 'ticket_extra_line', 'ticket_note' ) as $key ) {

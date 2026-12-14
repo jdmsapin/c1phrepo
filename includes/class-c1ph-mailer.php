@@ -128,9 +128,28 @@ class C1PH_Mailer {
 		return $headers;
 	}
 
+	/**
+	 * Email layout: a dark header band with the event image (its white date
+	 * line needs a dark background), then the message on white.
+	 */
 	private static function wrap( $inner ) {
-		return '<!DOCTYPE html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;">'
+		$img    = C1PH_Settings::get( 'email_header_image' );
+		$header = '';
+		if ( $img ) {
+			$alt    = trim( C1PH_Settings::get( 'event_title' ) . ': ' . C1PH_Settings::get( 'event_subtitle' ) );
+			$header = '<tr><td align="center" bgcolor="#1b1236" style="background:#1b1236;padding:24px 20px;border-radius:10px 10px 0 0;">'
+				. '<img src="' . esc_url( $img ) . '" width="520" alt="' . esc_attr( $alt ) . '" style="display:block;width:100%;max-width:520px;height:auto;border:0;outline:none;text-decoration:none;color:#f3d98f;font:bold 22px Arial,sans-serif;">'
+				. '</td></tr>';
+		}
+		return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+			. '<body style="margin:0;padding:0;background:#f1eef7;">'
+			. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f1eef7" style="background:#f1eef7;"><tr><td align="center" style="padding:24px 12px;">'
+			. '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">'
+			. $header
+			. '<tr><td bgcolor="#ffffff" style="background:#ffffff;padding:28px 30px;' . ( $header ? 'border-radius:0 0 10px 10px;' : 'border-radius:10px;' ) . 'font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#222222;">'
 			. $inner
+			. '</td></tr></table>'
+			. '</td></tr></table>'
 			. '</body></html>';
 	}
 }
