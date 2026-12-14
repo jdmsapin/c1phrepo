@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class C1PH_DB {
 
-	const DB_VERSION        = '1.1.0';
+	const DB_VERSION        = '1.2.0';
 	const DB_VERSION_OPTION = 'c1ph_reg_db_version';
 
 	const ATTENDANCE_ONSITE  = 'onsite';
@@ -42,6 +42,7 @@ class C1PH_DB {
 			status VARCHAR(20) NOT NULL DEFAULT 'pending',
 			ip_address VARCHAR(45) NOT NULL DEFAULT '',
 			created_at DATETIME NOT NULL,
+			ticket_sent_at DATETIME NULL DEFAULT NULL,
 			PRIMARY KEY  (id),
 			UNIQUE KEY reg_code (reg_code),
 			UNIQUE KEY eid (eid),
@@ -244,6 +245,22 @@ class C1PH_DB {
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$table        = self::table();
 		return (int) $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = %s WHERE id IN ({$placeholders})", array_merge( array( $status ), $ids ) ) );
+	}
+
+	public static function get_by_ids( array $ids ) {
+		global $wpdb;
+		$ids = array_filter( array_map( 'absint', $ids ) );
+		if ( ! $ids ) {
+			return array();
+		}
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		$table        = self::table();
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE id IN ({$placeholders})", $ids ), ARRAY_A );
+	}
+
+	public static function mark_ticket_sent( $id ) {
+		global $wpdb;
+		$wpdb->update( self::table(), array( 'ticket_sent_at' => current_time( 'mysql' ) ), array( 'id' => (int) $id ), array( '%s' ), array( '%d' ) );
 	}
 
 	public static function delete( array $ids ) {

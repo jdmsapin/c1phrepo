@@ -296,6 +296,19 @@ class C1PH_Admin {
 					?>
 				</table>
 
+				<h2 class="title"><?php esc_html_e( 'Ticket email (verified onsite attendees)', 'c1ph-registration' ); ?></h2>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Send automatically', 'c1ph-registration' ); ?></th>
+						<td><label><input type="checkbox" name="<?php echo esc_attr( $n ); ?>[ticket_email_enabled]" value="1" <?php checked( $s['ticket_email_enabled'] ); ?>> <?php esc_html_e( 'Email the QR code and ticket link when an onsite registration is marked Verified', 'c1ph-registration' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Sent once per person. Use the "Send / resend ticket email" bulk action to send again.', 'c1ph-registration' ); ?></p></td>
+					</tr>
+					<?php
+					self::text_row( $n, 'ticket_email_subject', __( 'Subject', 'c1ph-registration' ), $s );
+					self::textarea_row( $n, 'ticket_email_body', __( 'Body', 'c1ph-registration' ), $s, __( 'Put {qr_code} where the QR code goes and {ticket_button} for the "View my ticket" button. Also: {first_name}, {last_name}, {full_name}, {eid}, {email}, {ticket_url}', 'c1ph-registration' ) );
+					?>
+				</table>
+
 				<h2 class="title"><?php esc_html_e( 'Google reCAPTCHA v3', 'c1ph-registration' ); ?></h2>
 				<p>
 					<?php
