@@ -134,7 +134,7 @@ class C1PH_Admin {
 
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // UTF-8 BOM so Excel shows names correctly.
-		fputcsv( $out, array( 'ID', 'EID', 'Email', 'First Name', 'Last Name', 'Attendance', 'Status', 'Consent', 'Registered At', 'IP Address' ) );
+		fputcsv( $out, array( 'ID', 'Registration Code', 'EID', 'Email', 'First Name', 'Last Name', 'Attendance', 'Status', 'Consent', 'Registered At', 'IP Address' ) );
 
 		foreach ( $result['rows'] as $row ) {
 			fputcsv(
@@ -143,6 +143,7 @@ class C1PH_Admin {
 					array( __CLASS__, 'csv_safe' ),
 					array(
 						$row['id'],
+						$row['reg_code'],
 						$row['eid'],
 						$row['email'],
 						$row['first_name'],
@@ -267,7 +268,7 @@ class C1PH_Admin {
 					</tr>
 					<?php
 					self::text_row( $n, 'email_subject', __( 'Subject', 'c1ph-registration' ), $s );
-					self::textarea_row( $n, 'email_body', __( 'Body', 'c1ph-registration' ), $s, __( 'Placeholders: {first_name}, {last_name}, {full_name}, {eid}, {email}, {attendance}', 'c1ph-registration' ) );
+					self::textarea_row( $n, 'email_body', __( 'Body', 'c1ph-registration' ), $s, __( 'Placeholders: {first_name}, {last_name}, {full_name}, {eid}, {email}, {attendance}, {reg_code}', 'c1ph-registration' ) );
 					self::text_row( $n, 'from_name', __( 'From name', 'c1ph-registration' ), $s, __( 'Optional. Defaults to the site title.', 'c1ph-registration' ) );
 					self::text_row( $n, 'from_email', __( 'From email', 'c1ph-registration' ), $s, __( 'Optional. Use an address on a domain your SMTP service is set up to send from.', 'c1ph-registration' ), 'email' );
 					self::text_row( $n, 'admin_notify', __( 'Notify admins', 'c1ph-registration' ), $s, __( 'Optional. Comma-separated emails to notify of each new registration.', 'c1ph-registration' ) );
