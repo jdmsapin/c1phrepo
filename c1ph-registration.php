@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       C1PH Registration
  * Description:       All-in-one event registration for LEVEL XIV: C1PH 2027 Year Starter. Registration form, thank-you page, confirmation email, open/closed switch, and an admin list with CSV export.
- * Version:           1.3.0
+ * Version:           1.4.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            TeamAsia
@@ -14,13 +14,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'C1PH_REG_VERSION', '1.3.0' );
+define( 'C1PH_REG_VERSION', '1.4.0' );
 define( 'C1PH_REG_FILE', __FILE__ );
 define( 'C1PH_REG_DIR', plugin_dir_path( __FILE__ ) );
 define( 'C1PH_REG_URL', plugin_dir_url( __FILE__ ) );
 
 require_once C1PH_REG_DIR . 'includes/class-c1ph-db.php';
 require_once C1PH_REG_DIR . 'includes/class-c1ph-settings.php';
+require_once C1PH_REG_DIR . 'includes/class-c1ph-qr.php';
 require_once C1PH_REG_DIR . 'includes/class-c1ph-mailer.php';
 require_once C1PH_REG_DIR . 'includes/class-c1ph-recaptcha.php';
 require_once C1PH_REG_DIR . 'includes/class-c1ph-form.php';

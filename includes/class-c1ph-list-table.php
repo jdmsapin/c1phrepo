@@ -54,6 +54,7 @@ class C1PH_List_Table extends WP_List_Table {
 			'verify'  => __( 'Mark verified', 'c1ph-registration' ),
 			'pending' => __( 'Mark pending', 'c1ph-registration' ),
 			'reject'  => __( 'Mark rejected', 'c1ph-registration' ),
+			'send_ticket' => __( 'Send / resend ticket email', 'c1ph-registration' ),
 			'delete'  => __( 'Delete', 'c1ph-registration' ),
 		);
 	}
@@ -72,9 +73,19 @@ class C1PH_List_Table extends WP_List_Table {
 
 		switch ( $action ) {
 			case 'verify':
-				$n = C1PH_DB::set_status( $ids, C1PH_DB::STATUS_VERIFIED );
+				$n   = C1PH_DB::set_status( $ids, C1PH_DB::STATUS_VERIFIED );
 				/* translators: %d: count */
-				return sprintf( _n( '%d registration marked verified.', '%d registrations marked verified.', $n, 'c1ph-registration' ), $n );
+				$msg = sprintf( _n( '%d registration marked verified.', '%d registrations marked verified.', $n, 'c1ph-registration' ), $n );
+				if ( C1PH_Settings::get( 'ticket_email_enabled' ) ) {
+					$sent = C1PH_Mailer::send_tickets_for( $ids, true );
+					/* translators: %d: count */
+					$msg .= ' ' . sprintf( _n( '%d onsite ticket email sent.', '%d onsite ticket emails sent.', $sent, 'c1ph-registration' ), $sent );
+				}
+				return $msg;
+			case 'send_ticket':
+				$sent = C1PH_Mailer::send_tickets_for( $ids, false );
+				/* translators: %d: count */
+				return sprintf( _n( '%d ticket email sent (verified onsite only).', '%d ticket emails sent (verified onsite only).', $sent, 'c1ph-registration' ), $sent );
 			case 'pending':
 				$n = C1PH_DB::set_status( $ids, C1PH_DB::STATUS_PENDING );
 				/* translators: %d: count */
@@ -161,7 +172,11 @@ class C1PH_List_Table extends WP_List_Table {
 
 	protected function column_status( $item ) {
 		$labels = C1PH_DB::status_labels();
-		return esc_html( $labels[ $item['status'] ] ?? $item['status'] );
+		$out    = esc_html( $labels[ $item['status'] ] ?? $item['status'] );
+		if ( ! empty( $item['ticket_sent_at'] ) ) {
+			$out .= '<br><small>' . esc_html__( 'Ticket emailed', 'c1ph-registration' ) . ' ' . esc_html( mysql2date( get_option( 'date_format' ), $item['ticket_sent_at'] ) ) . '</small>';
+		}
+		return $out;
 	}
 
 	protected function column_created_at( $item ) {

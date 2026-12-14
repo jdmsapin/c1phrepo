@@ -36,6 +36,10 @@ class C1PH_Settings {
 			'recaptcha_secret_key' => '',
 			'recaptcha_min_score'  => '0.5',
 
+			'ticket_email_enabled'   => 1,
+			'ticket_email_subject'   => 'LEVEL XIV: C1PH 2027 Year Starter - Your Onsite Ticket',
+			'ticket_email_body'      => "Hi {first_name},\n\nGreat news! Your registration for LEVEL XIV: C1PH 2027 Year Starter has been verified. Below is your unique QR code. Please present it at the registration desk on February 20, 2027 at the Marriott Grand Ballroom. Registration starts at 5PM.\n\n{qr_code}\n\nYou can also open, download or print your ticket here:\n\n{ticket_button}\n\nThis QR code is unique to you. Please don't share it.\n\nSee you there!",
+
 			'ticket_bg_url'          => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/TICKET-BG.png',
 			'ticket_logo_url'        => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-1.png',
 			'ticket_extra_line'      => 'Registration starts at 5PM',
@@ -87,13 +91,14 @@ class C1PH_Settings {
 
 		$out['registration_open'] = empty( $in['registration_open'] ) ? 0 : 1;
 		$out['email_enabled']     = empty( $in['email_enabled'] ) ? 0 : 1;
+		$out['ticket_email_enabled'] = empty( $in['ticket_email_enabled'] ) ? 0 : 1;
 
 		$close_at = isset( $in['close_at'] ) ? sanitize_text_field( $in['close_at'] ) : '';
 		$out['close_at'] = preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $close_at ) ? $close_at : '';
 
 		$out['privacy_url'] = isset( $in['privacy_url'] ) ? esc_url_raw( $in['privacy_url'] ) : '';
 
-		foreach ( array( 'event_title', 'event_subtitle', 'event_details', 'email_subject', 'from_name' ) as $key ) {
+		foreach ( array( 'event_title', 'event_subtitle', 'event_details', 'email_subject', 'from_name', 'ticket_email_subject' ) as $key ) {
 			$out[ $key ] = isset( $in[ $key ] ) ? sanitize_text_field( $in[ $key ] ) : $d[ $key ];
 		}
 
@@ -104,7 +109,7 @@ class C1PH_Settings {
 			$out[ $key ] = isset( $in[ $key ] ) ? sanitize_text_field( $in[ $key ] ) : $d[ $key ];
 		}
 
-		foreach ( array( 'thankyou_message', 'closed_message', 'email_body', 'ticket_pending_message', 'ticket_virtual_message' ) as $key ) {
+		foreach ( array( 'thankyou_message', 'closed_message', 'email_body', 'ticket_pending_message', 'ticket_virtual_message', 'ticket_email_body' ) as $key ) {
 			$out[ $key ] = isset( $in[ $key ] ) ? wp_kses_post( $in[ $key ] ) : $d[ $key ];
 		}
 

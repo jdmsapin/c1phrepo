@@ -21,6 +21,67 @@ class C1PH_Mailer {
 		return wp_mail( $reg['email'], $subject, self::wrap( $body ), self::headers() );
 	}
 
+	/**
+	 * Email a verified onsite attendee their QR code and ticket link.
+	 * The QR is an HTML table of cells, which shows in email apps without
+	 * images or scripts.
+	 */
+	public static function send_ticket( array $reg ) {
+		if ( empty( $reg['reg_code'] ) ) {
+			return false;
+		}
+		$s   = C1PH_Settings::all();
+		$url = C1PH_Ticket::url( $reg['reg_code'] );
+
+		$subject = wp_strip_all_tags( C1PH_Settings::fill( $s['ticket_email_subject'], $reg ) );
+		$body    = wpautop( C1PH_Settings::fill( $s['ticket_email_body'], self::escape_values( $reg, true ) ) );
+
+		$ref = strtoupper( substr( $reg['reg_code'], 0, 4 ) . '-' . substr( $reg['reg_code'], 4, 4 ) );
+		$qr  = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:8px auto 16px;"><tr><td align="center" style="padding:16px;background:#ffffff;border:2px solid #c9962f;border-radius:12px;">'
+			. C1PH_QR::html_table( $reg['reg_code'], 6 )
+			. '<div style="margin-top:10px;font:bold 15px/1.2 Arial,Helvetica,sans-serif;letter-spacing:3px;color:#5a3d0a;">' . esc_html( $ref ) . '</div>'
+			. '<div style="margin-top:4px;font:12px/1.4 Arial,Helvetica,sans-serif;color:#555555;">' . esc_html( trim( $reg['first_name'] . ' ' . $reg['last_name'] ) ) . ' &middot; EID ' . esc_html( $reg['eid'] ) . '</div>'
+			. '</td></tr></table>';
+		$button = '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:4px auto;"><tr><td align="center" bgcolor="#c9962f" style="border-radius:6px;background:#c9962f;"><a href="' . esc_url( $url ) . '" target="_blank" style="display:inline-block;padding:12px 26px;font:bold 15px Arial,Helvetica,sans-serif;color:#1d1405;text-decoration:none;border-radius:6px;">' . esc_html__( 'View my ticket', 'c1ph-registration' ) . '</a></td></tr></table>'
+			. '<p style="text-align:center;font-size:12px;color:#666666;word-break:break-all;">' . esc_html( $url ) . '</p>';
+
+		// Block pieces replace whole paragraphs so they aren't wrapped in <p>.
+		$body = strtr(
+			$body,
+			array(
+				'<p>{qr_code}</p>'       => $qr,
+				'{qr_code}'              => $qr,
+				'<p>{ticket_button}</p>' => $button,
+				'{ticket_button}'        => $button,
+			)
+		);
+
+		return wp_mail( $reg['email'], $subject, self::wrap( $body ), self::headers() );
+	}
+
+	/**
+	 * Send ticket emails to the verified onsite registrations among $ids.
+	 *
+	 * @param bool $only_unsent Skip people who already got one.
+	 * @return int Emails sent.
+	 */
+	public static function send_tickets_for( array $ids, $only_unsent ) {
+		$sent = 0;
+		foreach ( C1PH_DB::get_by_ids( $ids ) as $reg ) {
+			if ( C1PH_DB::STATUS_VERIFIED !== $reg['status'] || C1PH_DB::ATTENDANCE_ONSITE !== $reg['attendance'] ) {
+				continue;
+			}
+			if ( $only_unsent && ! empty( $reg['ticket_sent_at'] ) ) {
+				continue;
+			}
+			if ( self::send_ticket( $reg ) ) {
+				C1PH_DB::mark_ticket_sent( $reg['id'] );
+				$sent++;
+			}
+		}
+		return $sent;
+	}
+
 	public static function send_admin_notice( array $reg ) {
 		$to = C1PH_Settings::get( 'admin_notify' );
 		if ( ! $to ) {
