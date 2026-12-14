@@ -275,6 +275,29 @@ class C1PH_Admin {
 					?>
 				</table>
 
+				<h2 class="title"><?php esc_html_e( 'Google reCAPTCHA v3', 'c1ph-registration' ); ?></h2>
+				<p>
+					<?php
+					printf(
+						/* translators: %s: link to Google reCAPTCHA admin */
+						esc_html__( 'Optional spam protection. It runs invisibly, so people don\'t click anything. Get the keys at %s: choose reCAPTCHA v3 and add your site\'s domain. Leave both keys empty to turn it off.', 'c1ph-registration' ),
+						'<a href="https://www.google.com/recaptcha/admin/create" target="_blank" rel="noopener">google.com/recaptcha/admin</a>'
+					);
+					?>
+				</p>
+				<table class="form-table" role="presentation">
+					<?php
+					self::text_row( $n, 'recaptcha_site_key', __( 'Site key', 'c1ph-registration' ), $s );
+					self::text_row( $n, 'recaptcha_secret_key', __( 'Secret key', 'c1ph-registration' ), $s, __( 'Kept in the WordPress database, never in the code.', 'c1ph-registration' ), 'password' );
+					self::text_row( $n, 'recaptcha_min_score', __( 'Minimum score', 'c1ph-registration' ), $s, __( 'From 0.0 (bot) to 1.0 (human). Submissions scoring below this are rejected. 0.5 is Google\'s suggested starting point.', 'c1ph-registration' ), 'number' );
+					?>
+				</table>
+				<?php if ( C1PH_Recaptcha::enabled() ) : ?>
+					<p><strong style="color:#008a20;"><?php esc_html_e( 'reCAPTCHA is ON.', 'c1ph-registration' ); ?></strong></p>
+				<?php else : ?>
+					<p><strong><?php esc_html_e( 'reCAPTCHA is OFF (no keys).', 'c1ph-registration' ); ?></strong></p>
+				<?php endif; ?>
+
 				<?php submit_button(); ?>
 			</form>
 		</div>
@@ -287,7 +310,7 @@ class C1PH_Admin {
 		<tr>
 			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></label></th>
 			<td>
-				<input type="<?php echo esc_attr( $type ); ?>" class="large-text" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $n . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( $s[ $key ] ); ?>">
+				<input type="<?php echo esc_attr( $type ); ?>" class="<?php echo 'number' === $type ? 'small-text' : 'large-text'; ?>" id="<?php echo esc_attr( $id ); ?>" name="<?php echo esc_attr( $n . '[' . $key . ']' ); ?>" value="<?php echo esc_attr( $s[ $key ] ); ?>"<?php echo 'number' === $type ? ' step="0.1" min="0" max="1"' : ''; ?><?php echo 'password' === $type ? ' autocomplete="new-password"' : ''; ?>>
 				<?php if ( $desc ) : ?>
 					<p class="description"><?php echo esc_html( $desc ); ?></p>
 				<?php endif; ?>

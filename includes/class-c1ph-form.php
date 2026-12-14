@@ -101,6 +101,13 @@ class C1PH_Form {
 			return;
 		}
 
+		$token = isset( $raw[ C1PH_Recaptcha::FIELD ] ) ? sanitize_text_field( $raw[ C1PH_Recaptcha::FIELD ] ) : '';
+		if ( ! C1PH_Recaptcha::verify( $token, $ip ) ) {
+			self::$errors['form'] = __( 'We could not confirm you are not a robot. Please click REGISTER again.', 'c1ph-registration' );
+			self::record_failure( $ip );
+			return;
+		}
+
 		self::validate();
 		if ( self::$errors ) {
 			self::record_failure( $ip );
@@ -216,8 +223,13 @@ class C1PH_Form {
 		$atts        = shortcode_atts( array( 'header' => 'no' ), $atts, self::SHORTCODE );
 		$show_header = in_array( strtolower( (string) $atts['header'] ), array( 'yes', '1', 'true' ), true );
 
+		// Block themes render content before wp_enqueue_scripts fires.
+		if ( ! wp_script_is( 'c1ph-registration', 'registered' ) ) {
+			self::register_assets();
+		}
 		wp_enqueue_style( 'c1ph-registration' );
 		wp_enqueue_script( 'c1ph-registration' );
+		C1PH_Recaptcha::enqueue();
 
 		$s = C1PH_Settings::all();
 
@@ -280,6 +292,7 @@ class C1PH_Form {
 		<form class="c1ph-reg__form" method="post" action="" novalidate>
 			<?php wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD ); ?>
 			<input type="hidden" name="c1ph_reg_action" value="register">
+			<?php C1PH_Recaptcha::hidden_field(); ?>
 
 			<div class="c1ph-reg__hp" aria-hidden="true">
 				<label>Website <input type="text" name="c1ph_website" value="" tabindex="-1" autocomplete="off"></label>

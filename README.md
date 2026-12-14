@@ -10,7 +10,7 @@ All-in-one WordPress registration plugin for **LEVEL XIV: C1PH 2027 Year Starter
 - **Confirmation email** sent to the registrant (subject and body from the spec, editable), plus an optional notice to admins.
 - **Closing message** shown instead of the form when registration is closed, either by a switch or automatically at a set date and time.
 - **Admin screen** (wp-admin → C1PH Registrations): counts (total / onsite / virtual), search, filters, sorting, bulk mark verified / pending / rejected, delete, and CSV export (opens cleanly in Excel).
-- **Spam protection**: nonce, hidden honeypot field, and a limit on failed attempts per IP.
+- **Spam protection**: nonce, hidden honeypot field, a limit on failed attempts per IP, and optional invisible Google reCAPTCHA v3 (keys go in Settings, never in this repo).
 - The page holding the form is sent with no-cache headers so page caches don't serve a stale form.
 
 All text (event header, thank-you, closing message, email) is editable under **C1PH Registrations → Settings**.
