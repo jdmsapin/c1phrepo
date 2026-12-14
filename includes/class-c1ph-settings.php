@@ -29,7 +29,7 @@ class C1PH_Settings {
 			'email_header_image' => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-1-1.png',
 			'email_subject'     => 'LEVEL XIV: C1PH 2027 Year Starter - Registration',
 			'email_body'        => "Hi {first_name},\n\nThis is to confirm your registration for LEVEL XIV: C1PH 2027 Year Starter. Once all your information has been verified, you will receive another email containing event reminders and unique QR code for the onsite attendees and the unique Zoom link for the virtual attendees. Kindly check your registered email address a week before the event for the confirmation.",
-			'email_signature'   => 'C1PH Ys 2027 Team',
+			'email_signature'   => 'C1PH YS 2027 Team',
 			'from_name'         => '',
 			'from_email'        => '',
 			'admin_notify'      => '',
@@ -62,6 +62,10 @@ class C1PH_Settings {
 		);
 		if ( is_array( $saved ) && isset( $saved['ticket_logo_url'] ) && in_array( $saved['ticket_logo_url'], $old_logos, true ) ) {
 			$saved['ticket_logo_url'] = self::defaults()['ticket_logo_url'];
+			update_option( self::OPTION, $saved );
+		}
+		if ( is_array( $saved ) && isset( $saved['email_signature'] ) && 'C1PH Ys 2027 Team' === $saved['email_signature'] ) {
+			$saved['email_signature'] = 'C1PH YS 2027 Team';
 			update_option( self::OPTION, $saved );
 		}
 	}
