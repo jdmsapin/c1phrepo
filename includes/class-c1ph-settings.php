@@ -35,6 +35,13 @@ class C1PH_Settings {
 			'recaptcha_site_key'   => '',
 			'recaptcha_secret_key' => '',
 			'recaptcha_min_score'  => '0.5',
+
+			'ticket_bg_url'          => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/TICKET-BG.png',
+			'ticket_logo_url'        => 'https://c1phys2027.teamasia.com/wp-content/uploads/2026/12/LEVEL-XIV-LOGO-w-Details-1.png',
+			'ticket_extra_line'      => 'Registration starts at 5PM',
+			'ticket_note'            => 'Present this QR code at the registration desk.',
+			'ticket_pending_message' => "Your ticket is not available yet.\n\nOnce your registration has been verified, you will receive an email with your ticket and QR code.",
+			'ticket_virtual_message' => "You registered to attend virtually via Zoom, so no onsite ticket is needed.\n\nYour unique Zoom link will be sent to your registered email address before the event.",
 		);
 	}
 
@@ -90,7 +97,14 @@ class C1PH_Settings {
 			$out[ $key ] = isset( $in[ $key ] ) ? sanitize_text_field( $in[ $key ] ) : $d[ $key ];
 		}
 
-		foreach ( array( 'thankyou_message', 'closed_message', 'email_body' ) as $key ) {
+		foreach ( array( 'ticket_bg_url', 'ticket_logo_url' ) as $key ) {
+			$out[ $key ] = isset( $in[ $key ] ) ? esc_url_raw( trim( $in[ $key ] ) ) : $d[ $key ];
+		}
+		foreach ( array( 'ticket_extra_line', 'ticket_note' ) as $key ) {
+			$out[ $key ] = isset( $in[ $key ] ) ? sanitize_text_field( $in[ $key ] ) : $d[ $key ];
+		}
+
+		foreach ( array( 'thankyou_message', 'closed_message', 'email_body', 'ticket_pending_message', 'ticket_virtual_message' ) as $key ) {
 			$out[ $key ] = isset( $in[ $key ] ) ? wp_kses_post( $in[ $key ] ) : $d[ $key ];
 		}
 
@@ -120,6 +134,7 @@ class C1PH_Settings {
 			'{full_name}'  => trim( ( $reg['first_name'] ?? '' ) . ' ' . ( $reg['last_name'] ?? '' ) ),
 			'{eid}'        => $reg['eid'] ?? '',
 			'{reg_code}'   => $reg['reg_code'] ?? '',
+			'{ticket_url}' => ! empty( $reg['reg_code'] ) ? C1PH_Ticket::url( $reg['reg_code'] ) : '',
 			'{email}'      => $reg['email'] ?? '',
 			'{attendance}' => isset( $reg['attendance'], $labels[ $reg['attendance'] ] ) ? $labels[ $reg['attendance'] ] : '',
 		);
