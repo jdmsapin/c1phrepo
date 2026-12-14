@@ -17,6 +17,10 @@ All text (event header, thank-you, closing message, email) is editable under **C
 
 Email placeholders: `{first_name}`, `{last_name}`, `{full_name}`, `{eid}`, `{email}`, `{attendance}`, `{reg_code}`.
 
+### Online ticket
+
+Verified onsite attendees have a ticket page at `https://your-site/?c1ph_ticket=<registration code>` showing their name, EID and a QR code of their registration code, with **Download as PNG** and **Print / Save as PDF** buttons. Put `{ticket_url}` in an email to send each person their link. Pending registrations and virtual attendees see a message instead (editable in Settings → Online ticket, along with the background and logo images). The QR code is drawn in the browser by a bundled library (`assets/vendor`), so the code is never sent to another service. Admins get a **View ticket** link in the registrations list.
+
 ### Registration code (for QR codes)
 
 Every registration gets a **registration code**: 32 random hex characters (128 bits from PHP's secure `random_bytes`), stored in the `reg_code` column with a unique index. It is not based on the EID, email, row number or time, so it can't be guessed. It is the value to put in the onsite QR code. It shows in the admin list and in the CSV export, and `C1PH_DB::find_by_code( $code )` looks a registration up by it. Registrations saved before this column existed get a code automatically on upgrade.

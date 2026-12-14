@@ -268,10 +268,31 @@ class C1PH_Admin {
 					</tr>
 					<?php
 					self::text_row( $n, 'email_subject', __( 'Subject', 'c1ph-registration' ), $s );
-					self::textarea_row( $n, 'email_body', __( 'Body', 'c1ph-registration' ), $s, __( 'Placeholders: {first_name}, {last_name}, {full_name}, {eid}, {email}, {attendance}, {reg_code}', 'c1ph-registration' ) );
+					self::textarea_row( $n, 'email_body', __( 'Body', 'c1ph-registration' ), $s, __( 'Placeholders: {first_name}, {last_name}, {full_name}, {eid}, {email}, {attendance}, {reg_code}, {ticket_url}', 'c1ph-registration' ) );
 					self::text_row( $n, 'from_name', __( 'From name', 'c1ph-registration' ), $s, __( 'Optional. Defaults to the site title.', 'c1ph-registration' ) );
 					self::text_row( $n, 'from_email', __( 'From email', 'c1ph-registration' ), $s, __( 'Optional. Use an address on a domain your SMTP service is set up to send from.', 'c1ph-registration' ), 'email' );
 					self::text_row( $n, 'admin_notify', __( 'Notify admins', 'c1ph-registration' ), $s, __( 'Optional. Comma-separated emails to notify of each new registration.', 'c1ph-registration' ) );
+					?>
+				</table>
+
+				<h2 class="title"><?php esc_html_e( 'Online ticket', 'c1ph-registration' ); ?></h2>
+				<p>
+					<?php
+					printf(
+						/* translators: %s: example ticket URL */
+						esc_html__( 'Each verified onsite attendee has a ticket page with their QR code at %s. Use {ticket_url} in an email to send it. Others see the messages below instead.', 'c1ph-registration' ),
+						'<code>' . esc_html( home_url( '/?' . C1PH_Ticket::QUERY_ARG . '=' ) ) . '&lt;registration code&gt;</code>'
+					);
+					?>
+				</p>
+				<table class="form-table" role="presentation">
+					<?php
+					self::text_row( $n, 'ticket_bg_url', __( 'Background image URL', 'c1ph-registration' ), $s, '', 'url' );
+					self::text_row( $n, 'ticket_logo_url', __( 'Logo image URL', 'c1ph-registration' ), $s, '', 'url' );
+					self::text_row( $n, 'ticket_extra_line', __( 'Extra line under the name', 'c1ph-registration' ), $s, __( 'Optional, e.g. a call time.', 'c1ph-registration' ) );
+					self::text_row( $n, 'ticket_note', __( 'Note under the QR code', 'c1ph-registration' ), $s );
+					self::textarea_row( $n, 'ticket_pending_message', __( 'Not yet verified message', 'c1ph-registration' ), $s );
+					self::textarea_row( $n, 'ticket_virtual_message', __( 'Virtual attendee message', 'c1ph-registration' ), $s );
 					?>
 				</table>
 

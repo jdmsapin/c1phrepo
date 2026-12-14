@@ -169,7 +169,11 @@ class C1PH_List_Table extends WP_List_Table {
 	}
 
 	protected function column_reg_code( $item ) {
-		return '<code style="font-size:11px;">' . esc_html( $item['reg_code'] ) . '</code>';
+		$out = '<code style="font-size:11px;">' . esc_html( $item['reg_code'] ) . '</code>';
+		if ( $item['reg_code'] && C1PH_DB::ATTENDANCE_ONSITE === $item['attendance'] ) {
+			$out .= '<br><a href="' . esc_url( C1PH_Ticket::url( $item['reg_code'] ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'View ticket', 'c1ph-registration' ) . '</a>';
+		}
+		return $out;
 	}
 
 	protected function column_default( $item, $column_name ) {
