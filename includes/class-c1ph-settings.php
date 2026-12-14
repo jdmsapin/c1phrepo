@@ -31,6 +31,10 @@ class C1PH_Settings {
 			'from_name'         => '',
 			'from_email'        => '',
 			'admin_notify'      => '',
+
+			'recaptcha_site_key'   => '',
+			'recaptcha_secret_key' => '',
+			'recaptcha_min_score'  => '0.5',
 		);
 	}
 
@@ -95,6 +99,12 @@ class C1PH_Settings {
 		$notify = isset( $in['admin_notify'] ) ? explode( ',', $in['admin_notify'] ) : array();
 		$notify = array_filter( array_map( 'sanitize_email', array_map( 'trim', $notify ) ) );
 		$out['admin_notify'] = implode( ', ', $notify );
+
+		foreach ( array( 'recaptcha_site_key', 'recaptcha_secret_key' ) as $key ) {
+			$out[ $key ] = isset( $in[ $key ] ) ? preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $in[ $key ] ) : '';
+		}
+		$score = isset( $in['recaptcha_min_score'] ) ? (float) $in['recaptcha_min_score'] : 0.5;
+		$out['recaptcha_min_score'] = (string) min( 1, max( 0, $score ) );
 
 		return $out;
 	}
